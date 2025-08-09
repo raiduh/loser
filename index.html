@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Automatic Visitor Info Collector</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; background: #fafafa; }
+    pre { background: #eee; padding: 15px; border-radius: 5px; overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <h1>Visitor Info Collected Automatically</h1>
+  <pre id="output">Loading visitor info...</pre>
+
+  <script>
+    async function collectVisitorInfo() {
+      const output = document.getElementById('output');
+      try {
+        const ipRes = await fetch('https://ipapi.co/json/');
+        const ipData = await ipRes.json();
+
+        const visitorInfo = {
+          ip: ipData.ip,
+          city: ipData.city,
+          region: ipData.region,
+          country: ipData.country_name,
+          postal: ipData.postal,
+          latitude: ipData.latitude,
+          longitude: ipData.longitude,
+          timezone: ipData.timezone,
+          browser: {
+            userAgent: navigator.userAgent,
+            language: navigator.language,
+            platform: navigator.platform,
+            screenResolution: `${window.screen.width}x${window.screen.height}`,
+            colorDepth: window.screen.colorDepth,
+            timezoneOffset: new Date().getTimezoneOffset(),
+            hardwareConcurrency: navigator.hardwareConcurrency || 'unknown',
+            cookieEnabled: navigator.cookieEnabled,
+          },
+          timestamp: new Date().toISOString(),
+        };
+
+        output.textContent = JSON.stringify(visitorInfo, null, 2);
+
+        await fetch('https://script.google.com/macros/s/AKfycbyFGyD_Ki2-lFdoErj2io5twXxNxVgEh9WCA70zZXO9ttFlP0_2Gg17r8zgBLo8Ssk/exec', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(visitorInfo),
+        });
+
+      } catch (err) {
+        output.textContent = 'Error fetching visitor info: ' + err.message;
+      }
+    }
+
+    collectVisitorInfo();
+  </script>
+</body>
+</html>
